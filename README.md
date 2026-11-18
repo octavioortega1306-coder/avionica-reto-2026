@@ -25,4 +25,4 @@ para identificar eventos importantes del vuelo.
 
 ## Estado del proyecto
 
-Preparación del entorno de desarrollo.
+Entrega preliminar
