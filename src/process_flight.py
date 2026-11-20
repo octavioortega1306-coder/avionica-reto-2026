@@ -93,6 +93,51 @@ def calculate_velocity(times, altitudes):
     return velocities
 
 
+def detect_events(times, altitudes, velocities):
+    """Detecta despegue, apogeo y aterrizaje."""
+
+    n = len(times)
+
+    # Despegue: 3 muestras consecutivas en ascenso
+    launch_index = None
+
+    for i in range(n - 2):
+        if all(
+            altitudes[j] > 2.0 and velocities[j] > 2.0
+            for j in range(i, i + 3)
+        ):
+            launch_index = i
+            break
+
+    if launch_index is None:
+        raise ValueError("No se detectó el despegue")
+
+    # Apogeo: máxima altitud filtrada después del despegue
+    apogee_index = max(
+        range(launch_index, n),
+        key=lambda i: altitudes[i]
+    )
+
+    # Aterrizaje: cerca del suelo y velocidad estabilizada
+    landing_index = None
+    consecutive = 8
+
+    for i in range(apogee_index + 1, n - consecutive + 1):
+        stable = all(
+            abs(altitudes[j]) < 2.0
+            and abs(velocities[j]) < 2.0
+            for j in range(i, i + consecutive)
+        )
+
+        if stable:
+            landing_index = i
+            break
+
+    if landing_index is None:
+        raise ValueError("No se detectó el aterrizaje")
+
+    return launch_index, apogee_index, landing_index
+
 # Programa principal
 data, discarded = read_flight_data(INPUT_FILE)
 
@@ -122,3 +167,51 @@ for i in range(5):
         f"{filtered_altitudes[i]:13.3f} m | "
         f"{filtered_velocities[i]:10.3f} m/s"
     )
+
+
+# Detectar eventos del vuelo
+launch, apogee, landing = detect_events(
+    times, filtered_altitudes, filtered_velocities
+)
+
+# Métricas principales
+apogee_altitude = filtered_altitudes[apogee]
+apogee_time = times[apogee]
+
+max_ascent_velocity = max(
+    filtered_velocities[launch:apogee + 1]
+)
+
+# Velocidad media del descenso, obtenida de las altitudes
+descent_duration = times[landing] - times[apogee]
+
+average_descent_velocity = (
+    filtered_altitudes[landing] - filtered_altitudes[apogee]
+) / descent_duration
+
+flight_duration = times[landing] - times[launch]
+
+print("\n========== RESUMEN DEL VUELO ==========")
+
+print(f"Despegue: {times[launch]:.2f} s")
+
+print(
+    f"Apogeo: {apogee_altitude:.2f} m "
+    f"a los {apogee_time:.2f} s"
+)
+
+print(
+    f"Velocidad máxima de ascenso: "
+    f"{max_ascent_velocity:.2f} m/s"
+)
+
+print(
+    f"Velocidad promedio de descenso: "
+    f"{average_descent_velocity:.2f} m/s"
+)
+
+print(f"Aterrizaje: {times[landing]:.2f} s")
+
+print(f"Tiempo total de vuelo: {flight_duration:.2f} s")
+
+print(f"Registros descartados: {discarded}")
