@@ -1,6 +1,7 @@
 
 import csv
 from pathlib import Path
+import matplotlib.pyplot as plt
 
 # Rutas de los archivos
 BASE_DIR = Path(__file__).resolve().parent
@@ -215,3 +216,130 @@ print(f"Aterrizaje: {times[landing]:.2f} s")
 print(f"Tiempo total de vuelo: {flight_duration:.2f} s")
 
 print(f"Registros descartados: {discarded}")
+
+
+# Guardar los datos procesados en un segundo CSV
+OUTPUT_FILE = BASE_DIR / "flight_processed.csv"
+
+with open(OUTPUT_FILE, "w", newline="", encoding="utf-8") as file:
+    writer = csv.writer(file)
+
+    writer.writerow([
+        "time_s",
+        "altitude_raw_m",
+        "altitude_filtered_m",
+        "velocity_raw_ms",
+        "velocity_filtered_ms"
+    ])
+
+    for i in range(len(times)):
+        writer.writerow([
+            round(times[i], 3),
+            round(altitudes[i], 3),
+            round(filtered_altitudes[i], 3),
+            round(raw_velocities[i], 3),
+            round(filtered_velocities[i], 3)
+        ])
+
+print(f"\nArchivo procesado generado: {OUTPUT_FILE}")
+
+
+# Carpeta para guardar las gráficas
+MEDIA_DIR = BASE_DIR.parent / "media"
+MEDIA_DIR.mkdir(exist_ok=True)
+
+# Gráfica 1: altitud contra tiempo
+plt.figure(figsize=(10, 5))
+
+plt.plot(times, altitudes, label="Altitud cruda",
+         color="lightgray", linewidth=1)
+
+plt.plot(times, filtered_altitudes,
+         label=f"Altitud filtrada (N={WINDOW_SIZE})",
+         color="blue", linewidth=1.5)
+
+# Marcar los eventos detectados
+events = [
+    (launch, "Despegue", "green"),
+    (apogee, "Apogeo", "red"),
+    (landing, "Aterrizaje", "orange")
+]
+
+for index, name, color in events:
+    plt.scatter(times[index], filtered_altitudes[index],
+                color=color, s=55, zorder=5, label=name)
+
+plt.xlabel("Tiempo (s)")
+plt.ylabel("Altitud (m)")
+plt.title("Telemetría: altitud durante el vuelo")
+plt.legend()
+plt.grid(True)
+plt.tight_layout()
+
+plt.savefig(MEDIA_DIR / "altitude_plot.png", dpi=200)
+plt.close()
+
+# Gráfica 2: velocidad vertical contra tiempo
+plt.figure(figsize=(10, 5))
+
+plt.plot(times, raw_velocities,
+         label="Velocidad cruda",
+         color="lightgray", linewidth=1)
+
+plt.plot(times, filtered_velocities,
+         label=f"Velocidad filtrada (N={WINDOW_SIZE})",
+         color="blue", linewidth=1.5)
+
+plt.axhline(0, color="black", linestyle="--", linewidth=0.8)
+
+plt.xlabel("Tiempo (s)")
+plt.ylabel("Velocidad vertical (m/s)")
+plt.title("Telemetría: velocidad vertical")
+plt.legend()
+plt.grid(True)
+plt.tight_layout()
+
+plt.savefig(MEDIA_DIR / "velocity_plot.png", dpi=200)
+plt.close()
+
+print("Gráficas guardadas en la carpeta media/")
+
+
+# Comparación de ventanas del promedio móvil
+WINDOWS = [5, 15]
+
+print("\n========== COMPARACIÓN DE FILTROS ==========")
+
+plt.figure(figsize=(10, 5))
+
+for window in WINDOWS:
+    filtered = moving_average(altitudes, window)
+    velocities = calculate_velocity(times, filtered)
+
+    launch_i, apogee_i, landing_i = detect_events(
+        times, filtered, velocities
+    )
+
+    print(f"\nVentana N={window}")
+    print(f"Apogeo detectado: {filtered[apogee_i]:.2f} m")
+    print(f"Tiempo de apogeo: {times[apogee_i]:.2f} s")
+    print(f"Velocidad máxima: {max(velocities[launch_i:apogee_i + 1]):.2f} m/s")
+
+    plt.plot(
+        times,
+        velocities,
+        label=f"N={window}",
+        linewidth=1.2
+    )
+
+plt.xlabel("Tiempo (s)")
+plt.ylabel("Velocidad vertical (m/s)")
+plt.title("Comparación de filtros de promedio móvil")
+plt.legend()
+plt.grid(True)
+plt.tight_layout()
+
+plt.savefig(MEDIA_DIR / "filter_comparison.png", dpi=200)
+plt.close()
+
+print("\nComparación guardada en media/filter_comparison.png")
