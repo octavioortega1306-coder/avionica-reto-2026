@@ -13,26 +13,26 @@
 \renewcommand{\arraystretch}{1.04}
 \begin{document}
 \begin{center}
-{\large\bfseries Procesamiento de telemetría de un vuelo simulado}\\[2pt]
+{\large\bfseries Procesamiento de telemetrÃ­a de un vuelo simulado}\\[2pt]
 {\bfseries Reto de Reclutamiento AAIAQ 2026}\\[2pt]
-José Octavio Ortega Penagos $\cdot$ 3er semestre $\cdot$ Licenciatura en Tecnología $\cdot$ UNAM ENES Juriquilla\\
-Ruta 1: Telemetría y adquisición de datos
+JosÃ© Octavio Ortega Penagos $\cdot$ 3er semestre $\cdot$ Licenciatura en TecnologÃ­a $\cdot$ UNAM ENES Juriquilla\\
+Ruta 1: TelemetrÃ­a y adquisiciÃ³n de datos
 \end{center}
 \vspace{-5pt}
 \section{Objetivo}
-Desarrollar un sistema en Python para generar telemetría simulada, validar registros, reducir el ruido y estimar despegue, apogeo, aterrizaje y métricas de vuelo.
-\section{Modelo físico y adquisición}
-Se consideraron cinco fases: rampa (2 s), propulsión (1.5 s), vuelo balístico, descenso con paracaídas ($-6$ m/s) y reposo final (3 s). Durante la propulsión se impuso una aceleración neta de $60\ \mathrm{m/s^2}$. La posición y velocidad cumplen
+Desarrollar un sistema en Python para generar telemetrÃ­a simulada, validar registros, reducir el ruido y estimar despegue, apogeo, aterrizaje y mÃ©tricas de vuelo.
+\section{Modelo fÃ­sico y adquisiciÃ³n}
+Se consideraron cinco fases: rampa (2 s), propulsiÃ³n (1.5 s), vuelo balÃ­stico, descenso con paracaÃ­das ($-6$ m/s) y reposo final (3 s). Durante la propulsiÃ³n se impuso una aceleraciÃ³n neta de $60\ \mathrm{m/s^2}$. La posiciÃ³n y velocidad cumplen
 \begin{equation}
  h(t)=h_0+v_0t+\tfrac12 at^2,\qquad v(t)=v_0+at.\label{eq:mov}
 \end{equation}
-Al final de la propulsión: $v=90$ m/s, $h=67.5$ m. Con gravedad $g=9.81\ \mathrm{m/s^2}$, se obtiene
+Al final de la propulsiÃ³n: $v=90$ m/s, $h=67.5$ m. Con gravedad $g=9.81\ \mathrm{m/s^2}$, se obtiene
 \begin{equation}
  h_{\max}=67.5+\frac{90^2}{2(9.81)}=480.34\ \mathrm{m}.\label{eq:apogeo}
 \end{equation}
-El registro se muestreó a 10 Hz. La altitud incorporó ruido gaussiano ($\sigma=0.5$ m) y la temperatura un gradiente de $-0.0065\ ^\circ\mathrm{C/m}$. La medición del acelerómetro se modeló como aceleración propia: aproximadamente $+9.81\ \mathrm{m/s^2}$ en reposo y cero en vuelo balístico ideal (caída libre). El despliegue del paracaídas es instantáneo en este modelo, una simplificación frente a la dinámica real.
+El registro se muestreÃ³ a 10 Hz. La altitud incorporÃ³ ruido gaussiano ($\sigma=0.5$ m) y la temperatura un gradiente de $-0.0065\ ^\circ\mathrm{C/m}$. La mediciÃ³n del acelerÃ³metro se modelÃ³ como aceleraciÃ³n propia: aproximadamente $+9.81\ \mathrm{m/s^2}$ en reposo y cero en vuelo balÃ­stico ideal (caÃ­da libre). El despliegue del paracaÃ­das es instantÃ¡neo en este modelo, una simplificaciÃ³n frente a la dinÃ¡mica real.
 \section{Procesamiento de datos}
-Se leyeron las filas del CSV una a una con \texttt{csv.reader}. Se descartaron filas con valores vacíos, texto no numérico o columnas incompletas, y se contó cuántas se rechazaron. El promedio móvil causal y la velocidad por diferencias finitas centrales son
+Se leyeron las filas del CSV una a una con \texttt{csv.reader}. Se descartaron filas con valores vacÃ­os, texto no numÃ©rico o columnas incompletas, y se contÃ³ cuÃ¡ntas se rechazaron. El promedio mÃ³vil causal y la velocidad por diferencias finitas centrales son
 \begin{equation}
 \bar h_i=\frac1N\sum_{k=0}^{N-1}h_{i-k},\label{eq:media}
 \end{equation}
@@ -42,57 +42,57 @@ Se leyeron las filas del CSV una a una con \texttt{csv.reader}. Se descartaron f
 Para el comienzo de la serie se promedian las muestras disponibles; en los extremos se usan diferencias unilaterales. Se calcularon velocidades tanto de la altitud cruda como de la filtrada.
 
 \begin{figure}[!ht]
-\centering\includegraphics[width=.79\linewidth]{C:/OCTAVIO/UNAM 2025/Extras/Avionica/2026/media/altitude_plot.png}
+\centering\includegraphics[width=.79\linewidth]{../media/altitude_plot.png}
 \caption{Altitud cruda y filtrada ($N=5$); despegue, apogeo y aterrizaje detectados.}\label{fig:altitud}
 \end{figure}
 \clearpage
-\section{Resultados y análisis}
-Se procesaron \textbf{959 registros válidos} y se descartaron \textbf{3 corruptos}. Para detectar el despegue se requirieron tres muestras sucesivas con altura mayor que 2 m y velocidad mayor que 2 m/s. El apogeo se ubicó en el máximo de altura filtrada. Se detectó el aterrizaje con ocho muestras consecutivas próximas al suelo ($|h|<2$ m) y de velocidad pequeña ($|v|<2$ m/s).
+\section{Resultados y anÃ¡lisis}
+Se procesaron \textbf{959 registros vÃ¡lidos} y se descartaron \textbf{3 corruptos}. Para detectar el despegue se requirieron tres muestras sucesivas con altura mayor que 2 m y velocidad mayor que 2 m/s. El apogeo se ubicÃ³ en el mÃ¡ximo de altura filtrada. Se detectÃ³ el aterrizaje con ocho muestras consecutivas prÃ³ximas al suelo ($|h|<2$ m) y de velocidad pequeÃ±a ($|v|<2$ m/s).
 \begin{table}[!ht]
-\centering\caption{Métricas principales con ventana $N=5$.}\label{tab:metricas}
+\centering\caption{MÃ©tricas principales con ventana $N=5$.}\label{tab:metricas}
 \begin{tabular}{lr@{\qquad}lr}
 \toprule
 Despegue & 2.50 s & Apogeo & 480.54 m\\
-Tiempo de apogeo & 12.80 s & Vel. máxima & 87.96 m/s\\
+Tiempo de apogeo & 12.80 s & Vel. mÃ¡xima & 87.96 m/s\\
 Aterrizaje & 93.70 s & Descenso medio & $-5.95$ m/s\\
-Duración del vuelo & 91.20 s & Registros descartados & 3\\
+DuraciÃ³n del vuelo & 91.20 s & Registros descartados & 3\\
 \bottomrule
 \end{tabular}
 \end{table}
-El apogeo difiere 0.20 m del valor ideal de la Ec.~\ref{eq:apogeo}. La Fig.~\ref{fig:altitud} muestra la subida hasta unos 480 m y el descenso lineal. La velocidad estimada con altitud cruda presenta fluctuaciones porque la diferenciación numérica amplifica el ruido del sensor (Fig.~\ref{fig:velocidad}).
+El apogeo difiere 0.20 m del valor ideal de la Ec.~\ref{eq:apogeo}. La Fig.~\ref{fig:altitud} muestra la subida hasta unos 480 m y el descenso lineal. La velocidad estimada con altitud cruda presenta fluctuaciones porque la diferenciaciÃ³n numÃ©rica amplifica el ruido del sensor (Fig.~\ref{fig:velocidad}).
 \begin{figure}[!ht]
-\centering\includegraphics[width=.70\linewidth]{C:/OCTAVIO/UNAM 2025/Extras/Avionica/2026/media/velocity_plot.png}
+\centering\includegraphics[width=.70\linewidth]{../media/velocity_plot.png}
 \caption{Velocidad vertical calculada con altitud cruda y filtrada ($N=5$).}\label{fig:velocidad}
 \end{figure}
 \begin{table}[!ht]
-\centering\caption{Comparación del tamaño de ventana.}\label{tab:filtros}
+\centering\caption{ComparaciÃ³n del tamaÃ±o de ventana.}\label{tab:filtros}
 \begin{tabular}{lrr}
 \toprule Magnitud & $N=5$ & $N=15$\\\midrule
 Apogeo (m) & 480.54 & 478.91\\
 Tiempo de apogeo (s) & 12.80 & 13.20\\
-Velocidad máxima (m/s) & 87.96 & 84.10\\\bottomrule
+Velocidad mÃ¡xima (m/s) & 87.96 & 84.10\\\bottomrule
 \end{tabular}
 \end{table}
 \begin{figure}[!ht]
-\centering\includegraphics[width=.68\linewidth]{C:/OCTAVIO/UNAM 2025/Extras/Avionica/2026/media/filter_comparison.png}
+\centering\includegraphics[width=.68\linewidth]{../media/filter_comparison.png}
 \caption{Velocidad filtrada usando ventanas de 5 y 15 muestras.}\label{fig:comparacion}
 \end{figure}
-La Fig.~\ref{fig:comparacion} muestra que una ventana mayor reduce las oscilaciones, pero también atenúa el máximo (3.86 m/s menos) y desplaza el apogeo detectado 0.40 s; la altura máxima estimada disminuye 1.63 m.
+La Fig.~\ref{fig:comparacion} muestra que una ventana mayor reduce las oscilaciones, pero tambiÃ©n atenÃºa el mÃ¡ximo (3.86 m/s menos) y desplaza el apogeo detectado 0.40 s; la altura mÃ¡xima estimada disminuye 1.63 m.
 \clearpage
 \section{Conclusiones}
-Se completaron la simulación, validación y estimación de métricas sin usar NumPy, Pandas ni SciPy para los cálculos. Las mediciones de altitud ruidosas producen velocidades más variables al diferenciarlas, por lo que el filtrado ayuda a estabilizar la estimación. Sin embargo, una ventana más grande retrasa la señal y atenúa los máximos. Como mejora, se podría incluir la desaceleración durante la apertura del paracaídas, en vez del cambio instantáneo a velocidad constante.
-\section{Bitácora de obstáculos}
-\textbf{1. Simulación inicialmente incompleta.} La primera versión generaba solo 15 s de datos y terminaba antes del aterrizaje. Se sustituyó el horizonte fijo por el cálculo de los tiempos de apogeo y aterrizaje a partir de las ecuaciones del movimiento. La simulación final generó 95.8 s de registros.
+Se completaron la simulaciÃ³n, validaciÃ³n y estimaciÃ³n de mÃ©tricas sin usar NumPy, Pandas ni SciPy para los cÃ¡lculos. Las mediciones de altitud ruidosas producen velocidades mÃ¡s variables al diferenciarlas, por lo que el filtrado ayuda a estabilizar la estimaciÃ³n. Sin embargo, una ventana mÃ¡s grande retrasa la seÃ±al y atenÃºa los mÃ¡ximos. Como mejora, se podrÃ­a incluir la desaceleraciÃ³n durante la apertura del paracaÃ­das, en vez del cambio instantÃ¡neo a velocidad constante.
+\section{BitÃ¡cora de obstÃ¡culos}
+\textbf{1. SimulaciÃ³n inicialmente incompleta.} La primera versiÃ³n generaba solo 15 s de datos y terminaba antes del aterrizaje. Se sustituyÃ³ el horizonte fijo por el cÃ¡lculo de los tiempos de apogeo y aterrizaje a partir de las ecuaciones del movimiento. La simulaciÃ³n final generÃ³ 95.8 s de registros.
 
-\textbf{2. Sincronización de Git.} Un cambio del README realizado en GitHub hizo que el servidor rechazara el \texttt{push}. Se inspeccionó el historial con \texttt{git fetch} y \texttt{git log}, se integró la rama remota mediante \texttt{git merge} y después se publicó correctamente el código.
+\textbf{2. SincronizaciÃ³n de Git.} Un cambio del README realizado en GitHub hizo que el servidor rechazara el \texttt{push}. Se inspeccionÃ³ el historial con \texttt{git fetch} y \texttt{git log}, se integrÃ³ la rama remota mediante \texttt{git merge} y despuÃ©s se publicÃ³ correctamente el cÃ³digo.
 
-\textbf{3. Ruido y retardo del filtro.} La derivación de la altitud cruda producía oscilaciones de velocidad. Se implementó el promedio móvil de la Ec.~\ref{eq:media} y se compararon $N=5$ y $N=15$. La ventana mayor redujo el ruido, pero disminuyó la velocidad máxima estimada y retrasó el apogeo.
+\textbf{3. Ruido y retardo del filtro.} La derivaciÃ³n de la altitud cruda producÃ­a oscilaciones de velocidad. Se implementÃ³ el promedio mÃ³vil de la Ec.~\ref{eq:media} y se compararon $N=5$ y $N=15$. La ventana mayor redujo el ruido, pero disminuyÃ³ la velocidad mÃ¡xima estimada y retrasÃ³ el apogeo.
 \section{Fuentes y uso de IA}
 \begin{enumerate}
 \setlength{\itemsep}{1pt}
-\item AAIAQ, \emph{Reto de reclutamiento: División de Aviónica}, otoño de 2026.
+\item AAIAQ, \emph{Reto de reclutamiento: DivisiÃ³n de AviÃ³nica}, otoÃ±o de 2026.
 \item Python Software Foundation, \emph{Python 3 Documentation} (\url{https://docs.python.org/3/}).
 \item Matplotlib Development Team, \emph{Matplotlib Documentation} (\url{https://matplotlib.org/stable/}).
-\item OpenAI, ChatGPT: apoyo en la estructura del código, explicación de algoritmos, resolución de problemas de Git y redacción del reporte. Los programas se ejecutaron y los resultados se revisaron durante el desarrollo.
+\item OpenAI, ChatGPT: apoyo en la estructura del cÃ³digo, explicaciÃ³n de algoritmos, resoluciÃ³n de problemas de Git y redacciÃ³n del reporte. Los programas se ejecutaron y los resultados se revisaron durante el desarrollo.
 \end{enumerate}
 \end{document}
